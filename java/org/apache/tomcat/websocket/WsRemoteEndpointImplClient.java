@@ -43,19 +43,35 @@ public class WsRemoteEndpointImplClient extends WsRemoteEndpointImplBase {
     @Override
     protected void doWrite(SendHandler handler, long blockingWriteTimeoutExpiry,
             ByteBuffer... data) {
-        long timeout;
-        for (ByteBuffer byteBuffer : data) {
-            if (blockingWriteTimeoutExpiry == -1) {
-                timeout = getSendTimeout();
-                if (timeout < 1) {
-                    timeout = Long.MAX_VALUE;
-                }
+        if (blockingWriteTimeoutExpiry == -1) {
+            long timeout = getSendTimeout();
+            long writeTimeoutExpiry;
+            if (timeout < 1) {
+                writeTimeoutExpiry = Long.MAX_VALUE;
             } else {
-                timeout = blockingWriteTimeoutExpiry - System.currentTimeMillis();
-                if (timeout < 0) {
-                    SendResult sr = new SendResult(new IOException(sm.getString("wsRemoteEndpoint.writeTimeout")));
-                    handler.onResult(sr);
-                }
+                writeTimeoutExpiry = System.currentTimeMillis() + timeout;
+            }
+            doWrite(handler, false, writeTimeoutExpiry, data);
+        } else {
+            doWrite(handler, true, blockingWriteTimeoutExpiry, data);
+        }
+    }
+
+
+    @Override
+    protected void doWrite(SendHandler handler, boolean blocking, long writeTimeoutExpiry,
+            ByteBuffer... data) {
+        for (ByteBuffer byteBuffer : data) {
+            long timeout;
+            if (writeTimeoutExpiry == Long.MAX_VALUE) {
+                timeout = Long.MAX_VALUE;
+            } else {
+                timeout = writeTimeoutExpiry - System.currentTimeMillis();
+            }
+            if (timeout <= 0) {
+                SendResult sr = new SendResult(new IOException(sm.getString("wsRemoteEndpoint.writeTimeout")));
+                handler.onResult(sr);
+                return;
             }
 
             try {

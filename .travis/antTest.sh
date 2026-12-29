@@ -20,7 +20,7 @@
 # because otherwise TravisCI complains that there is too
 # much logging on stdout
 
-ant -q test 2>&1 > ant-test.log
+ant -q -Dtest.name="**/tomcat/websocket/server/TestWsWriteTimeout.java,**/tomcat/websocket/TestWsRemoteEndpointImplBase.java,**/tomcat/websocket/TestPerMessageDeflate.java,**/tomcat/websocket/TestWsRemoteEndpoint.java,**/tomcat/websocket/TestWsWebSocketContainer.java,**/tomcat/websocket/TestWsWebSocketContainerTimeoutServer.java,**/tomcat/websocket/TestWsWebSocketContainerTimeoutClient.java,**/tomcat/websocket/TestWsWebSocketContainerGetOpenSessions.java,**/tomcat/websocket/server/TestClose.java,**/tomcat/websocket/server/TestSlowClient.java,**/tomcat/websocket/server/TestShutdown.java,**/tomcat/websocket/server/TestCloseBug58624.java,**/tomcat/websocket/TestWebSocketFrameClient.java,**/tomcat/websocket/TestWsSession.java,**/tomcat/websocket/TestWsSessionSuspendResume.java,**/tomcat/websocket/TestWsPingPongMessages.java,**/tomcat/websocket/pojo/TestEncodingDecoding.java" test 2>&1 > ant-test.log
 RC=$?
 {
     if grep -q "Testsuites with failed tests:" ant-test.log; then

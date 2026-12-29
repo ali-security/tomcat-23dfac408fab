@@ -27,18 +27,28 @@ class MessagePart {
     private final ByteBuffer payload;
     private final SendHandler intermediateHandler;
     private volatile SendHandler endHandler;
-    private final long blockingWriteTimeoutExpiry;
+    private final boolean blocking;
+    private final long writeTimeoutExpiry;
 
     public MessagePart( boolean fin, int rsv, byte opCode, ByteBuffer payload,
             SendHandler intermediateHandler, SendHandler endHandler,
             long blockingWriteTimeoutExpiry) {
+        this(fin, rsv, opCode, payload, intermediateHandler, endHandler,
+                blockingWriteTimeoutExpiry != -1,
+                blockingWriteTimeoutExpiry == -1 ? Long.MAX_VALUE : blockingWriteTimeoutExpiry);
+    }
+
+    public MessagePart( boolean fin, int rsv, byte opCode, ByteBuffer payload,
+            SendHandler intermediateHandler, SendHandler endHandler,
+            boolean blocking, long writeTimeoutExpiry) {
         this.fin = fin;
         this.rsv = rsv;
         this.opCode = opCode;
         this.payload = payload;
         this.intermediateHandler = intermediateHandler;
         this.endHandler = endHandler;
-        this.blockingWriteTimeoutExpiry = blockingWriteTimeoutExpiry;
+        this.blocking = blocking;
+        this.writeTimeoutExpiry = writeTimeoutExpiry;
     }
 
 
@@ -76,7 +86,26 @@ class MessagePart {
     }
 
     public long getBlockingWriteTimeoutExpiry() {
-        return blockingWriteTimeoutExpiry;
+        if (blocking) {
+            return writeTimeoutExpiry;
+        }
+        return -1;
+    }
+
+    /**
+     * Determine if the write is blocking.
+     * @return {@code true} if the write is blocking, otherwise {@code false}
+     */
+    public boolean isBlocking() {
+        return blocking;
+    }
+
+    /**
+     * Get the write timeout expiry.
+     * @return the write timeout expiry
+     */
+    public long getWriteTimeoutExpiry() {
+        return writeTimeoutExpiry;
     }
 }
 
